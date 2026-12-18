@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JUUSTAGRAM Maker — 碧蓝航线啾啾动态自定义生成器</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='2' y='2' width='40' height='40' rx='10' fill='%2384D0F0'/%3E%3Crect x='8' y='8' width='28' height='28' rx='7' fill='%231B486B'/%3E%3Cpath d='M22 14c-1 0-1.6 1-1.2 2-3.4.5-5.6 3.1-5.6 6.4 0 3.8 3 6.4 6.8 6.4s6.8-2.6 6.8-6.4c0-3.3-2.2-5.9-5.6-6.4.4-1-.2-2-1.2-2z' fill='%23FFFFFF'/%3E%3Ccircle cx='19.5' cy='21.5' r='1.3' fill='%231B486B'/%3E%3Ccircle cx='24.5' cy='21.5' r='1.3' fill='%231B486B'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/juustagram.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+  <div id="juus-app" data-view="ingame">
+    <!-- Outer Application Toolbar (Flat Minimalist Utility Bar) -->
+    <header class="app-topbar">
+      <div class="topbar-brand">
+        <span class="topbar-title">JUUSTAGRAM 制作器</span>
+      </div>
+
+      <!-- View Mode Switcher -->
+      <nav class="view-switcher" aria-label="预览视图模式">
+        <button type="button" class="view-btn active" data-action="set-view" data-view="ingame">编辑</button>
+        <button type="button" class="view-btn" data-action="set-view" data-view="card">预览</button>
+        <button type="button" class="view-btn" data-action="set-view" data-view="clean">纯净</button>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="topbar-actions">
+        <button type="button" id="btn-new-post" class="tb-btn" title="创建一条新动态">新建</button>
+
+        <button type="button" id="btn-import-json" class="tb-btn" title="从 JSON 文件导入工程">导入</button>
+        <input type="file" id="input-import-json" accept=".json,application/json" hidden>
+
+        <button type="button" id="btn-export-json" class="tb-btn" title="保存当前所有动态为 JSON 工程">保存</button>
+
+        <button type="button" id="btn-export-png" class="tb-btn tb-btn-primary" title="导出当前动态为 2x 高清 PNG 图片">导出 PNG</button>
+
+        <button type="button" id="btn-toggle-studio" class="tb-btn active" title="展开/收起右侧编辑面板">面板</button>
+      </div>
+    </header>
+
+    <!-- Floating Exit Clean View Button (visible only in data-view="clean") -->
+    <button type="button" class="btn-exit-clean" data-action="set-view" data-view="ingame" title="返回编辑模式">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>退出纯净截图</span>
+    </button>
+
+    <!-- Main Workspace -->
+    <main class="app-workspace">
+      <!-- Center Stage: Official In-Game Juustagram Screen -->
+      <section class="stage-container" aria-label="游戏原版 Juustagram 窗口">
+        <div id="juustagram-window">
+          <article id="export-card" aria-label="Juustagram 动态画面">
+            <!-- 1. Far-Left Cyan-Blue Navigation Rail -->
+            <nav class="juus-rail" aria-label="JUUS 导航栏">
+              <div class="rail-brand">
+                <!-- Dark-Navy Manjuu Rounded-Square Silhouette Icon -->
+                <svg class="rail-manjuu-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="1" y="1" width="22" height="22" rx="5.5" fill="#1B486B"/>
+                  <path d="M12 5.4c-.85 0-1.35.9-1.05 1.75-2.85.5-4.75 2.7-4.75 5.65 0 3.35 2.55 5.6 5.8 5.6s5.8-2.25 5.8-5.6c0-2.95-1.9-5.15-4.75-5.65.3-.85-.2-1.75-1.05-1.75z" fill="#FFFFFF"/>
+                  <circle cx="9.8" cy="12.1" r="1.15" fill="#1B486B"/>
+                  <circle cx="14.2" cy="12.1" r="1.15" fill="#1B486B"/>
+                  <path d="M10.9 13.7c.6.85 1.6.85 2.2 0l-1.1-.85-1.1.85z" fill="#84D0F0"/>
+                </svg>
+                <span class="rail-brand-text">JUUS<span class="rail-brand-slashes">//</span></span>
+              </div>
+
+              <div class="rail-nav">
+                <!-- Upper: Speech Bubble (toggles slide-over multi-post feed drawer) -->
+                <button type="button" id="btn-rail-feed" class="rail-nav-btn" title="展开/收起全部动态列表" aria-label="全部动态列表" aria-expanded="false">
+                  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path d="M5 7.5A3.5 3.5 0 0 1 8.5 4h15A3.5 3.5 0 0 1 27 7.5v12A3.5 3.5 0 0 1 23.5 23H18l-5.2 4.6c-.7.6-1.8.1-1.8-.8V23H8.5A3.5 3.5 0 0 1 5 19.5v-12z" fill="currentColor" opacity="0.82"/>
+                    <circle cx="11.5" cy="13.5" r="1.5" fill="#BCE7F7"/>
+                    <circle cx="16" cy="13.5" r="1.5" fill="#BCE7F7"/>
+                    <circle cx="20.5" cy="13.5" r="1.5" fill="#BCE7F7"/>
+                  </svg>
+                  <span id="rail-feed-badge" class="rail-feed-dot" hidden>0</span>
+                </button>
+
+                <div class="rail-nav-divider" aria-hidden="true"></div>
+
+                <!-- Lower (Active): Crisp White Rounded Square with Sky-Blue Camera Aperture -->
+                <button type="button" id="btn-rail-juus" class="rail-nav-btn active" title="当前 Juustagram 动态" aria-label="当前动态视图" aria-pressed="true">
+                  <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <circle cx="18" cy="18" r="13.5" fill="currentColor"/>
+                    <g stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round">
+                      <line x1="18" y1="6" x2="23.5" y2="15.5"/>
+                      <line x1="28.4" y1="12" x2="21.5" y2="21"/>
+                      <line x1="28.4" y1="24" x2="16.5" y2="23"/>
+                      <line x1="18" y1="30" x2="12.5" y2="20.5"/>
+                      <line x1="7.6" y1="24" x2="14.5" y2="15"/>
+                      <line x1="7.6" y1="12" x2="19.5" y2="13"/>
+                    </g>
+                    <circle cx="18" cy="18" r="3.4" fill="#FFFFFF"/>
+                  </svg>
+                </button>
+              </div>
+            </nav>
+
+            <!-- 2. Main Right Area: Top Cool-Gray Header + Center Photo + Right Frosted Detail -->
+            <div class="juus-main-area">
+              <!-- Official Top Frosted Cool-Gray Header Bar -->
+              <header class="juus-topbar">
+                <span class="juus-topbar-pill">JUUSTAGRAM</span>
+                <button type="button" id="btn-juus-help" title="查看快捷操作提示" aria-label="帮助提示">?</button>
+              </header>
+
+              <!-- 2-Pane In-Game Stage -->
+              <div id="post-stage">
+                <!-- Slide-Over Multi-Post Feed Drawer (toggled via #btn-rail-feed) -->
+                <aside id="feed-list-panel" aria-label="全部动态列表" aria-hidden="true">
+                  <div class="feed-drawer-header">
+                    <div class="feed-drawer-title-group">
+                      <span class="feed-drawer-title">动态列表</span>
+                      <span id="feed-count" class="feed-count-badge">0 条动态</span>
+                    </div>
+                    <button type="button" id="btn-close-feed-drawer" aria-label="关闭动态列表">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="feed-drawer-toolbar">
+                    <div class="feed-tabs" role="tablist" aria-label="动态筛选">
+                      <button type="button" class="feed-tab-btn active" role="tab" aria-selected="true" data-feed-tab="all">全部动态</button>
+                      <button type="button" class="feed-tab-btn" role="tab" aria-selected="false" data-feed-tab="liked">已点赞</button>
+                    </div>
+                    <button type="button" id="btn-feed-add" class="btn-feed-add">+ 新建</button>
+                  </div>
+
+                  <div id="feed-list" role="listbox" aria-label="Juustagram 动态流"></div>
+                </aside>
+
+                <!-- 3. Center Photo Stage with Ambient Blurred Backdrop -->
+                <div id="post-photo-col">
+                  <img id="post-photo-blur-bg" src="" alt="" aria-hidden="true">
+
+                  <div class="photo-stage-inner">
+                    <div class="photo-frame-holder">
+                      <div id="post-photo-frame" data-aspect="1:1">
+                        <img id="post-photo-img" class="filter-none" src="" alt="动态配图">
+                        <div id="photo-dropzone" role="button" tabindex="0" aria-label="点击或拖拽更换动态图片">
+                          <span class="dropzone-pill">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="3" y="3" width="18" height="18" rx="2"/>
+                              <circle cx="8.5" cy="8.5" r="1.5"/>
+                              <polyline points="21 15 16 10 5 21"/>
+                            </svg>
+                            点击或拖拽更换图片
+                          </span>
+                          <span class="dropzone-hint">支持 PNG / JPG / WebP 本地图片</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Official Bottom Action & Meta Overlay over Blurred Backdrop -->
+                    <div class="photo-footer-overlay">
+                      <div class="photo-actions-row">
+                        <div class="photo-actions-left">
+                          <button type="button" id="btn-post-like" class="photo-icon-btn like-btn" aria-pressed="false" title="点赞 / 取消点赞" aria-label="点赞">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path class="heart-fill" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                          </button>
+
+                          <button type="button" id="btn-quick-comment" class="photo-icon-btn" title="写评论" aria-label="定位到评论输入框">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                            </svg>
+                            <span id="post-comment-count" class="sr-only">0</span>
+                          </button>
+                        </div>
+
+                        <button type="button" id="btn-post-share" class="photo-icon-btn" title="分享 / 导出动态图片" aria-label="分享动态">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                          </svg>
+                        </button>
+                      </div>
+
+                      <div class="photo-meta-row">
+                        <span class="photo-likes-text"><span id="post-like-count">516</span> 次赞</span>
+                        <span id="post-timestamp">9小时前</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. Right Frosted Detail & Comments Panel -->
+                <div id="post-detail-col">
+                  <img id="post-detail-blur-bg" src="" alt="" aria-hidden="true">
+
+                  <!-- Official Author Header Card -->
+                  <div class="post-author-header">
+                    <button type="button" id="btn-follow-toggle" aria-pressed="true" title="切换关注状态">·FOLLOWING·</button>
+
+                    <button type="button" class="post-author-avatar-btn" title="点击切换发布人物（Q版大头）" aria-label="点击切换发布人物">
+                      <img id="post-author-avatar" src="" alt="角色Q版大头">
+                      <span class="avatar-edit-badge" aria-hidden="true">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 20h9"/>
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                      </span>
+                    </button>
+
+                    <div class="post-author-identity">
+                      <span class="author-dot" aria-hidden="true"></span>
+                      <button type="button" id="post-author-id" title="点击选择人物或在右侧自定义ID">Enterprise</button>
+                      <!-- Official Periwinkle-Blue Double-Diamond Verified Badge -->
+                      <svg class="author-verified-badge" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 2.5L21.5 12L12 21.5L2.5 12L12 2.5Z" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M12 6.2L17.8 12L12 17.8L6.2 12L12 6.2Z" stroke="currentColor" stroke-width="1.4" fill="currentColor" fill-opacity="0.16"/>
+                        <path d="M9.6 12L11.4 13.8L14.8 10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span id="post-author-sub" class="sr-only">企业 · 白鹰</span>
+                    </div>
+                  </div>
+
+                  <!-- Scrollable Caption + Divider + Individual White Comment Cards -->
+                  <div class="post-content-scroll">
+                    <div class="post-caption-wrap">
+                      <div id="post-caption"></div>
+                    </div>
+
+                    <div class="post-caption-divider" aria-hidden="true"></div>
+
+                    <div class="post-comments-section">
+                      <div id="post-comments-list" aria-label="评论列表"></div>
+                    </div>
+                  </div>
+
+                  <!-- Official Solid White Bottom Comment Input Bar -->
+                  <div class="quick-reply-bar">
+                    <button type="button" class="quick-reply-avatar-btn" title="点击切换当前评论人物">
+                      <img id="quick-reply-avatar" src="" alt="评论人物头像">
+                    </button>
+                    <input type="text" id="quick-reply-input" placeholder="Add a comment..." autocomplete="off">
+                    <button type="button" id="btn-quick-reply-send" title="发送评论" aria-label="发送评论">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="6" cy="12" r="1.8"/>
+                        <circle cx="12" cy="12" r="1.8"/>
+                        <circle cx="18" cy="12" r="1.8"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Right Docked Editing Panel -->
+      <aside id="studio-panel" aria-label="编辑面板">
+        <div class="studio-header">
+          <h2 class="studio-title">编辑面板</h2>
+        </div>
+
+        <div class="studio-scroll">
+          <!-- Section 1: Character & ID -->
+          <details class="studio-card" open>
+            <summary class="studio-card-summary">
+              <span class="studio-card-title">角色与 ID</span>
+              <svg class="studio-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+
+            <div class="studio-card-body">
+              <div class="studio-author-box">
+                <div class="studio-author-avatar-wrap">
+                  <img id="studio-author-avatar" src="" alt="当前人物Q版头像">
+                </div>
+                <div class="studio-author-info">
+                  <div id="studio-author-name">Enterprise</div>
+                  <div id="studio-author-handle">Enterprise</div>
+                </div>
+                <button type="button" id="btn-open-author-picker" class="st-btn st-btn-sm">更换角色</button>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-author-id">
+                  <span>显示 ID</span>
+                </label>
+                <input type="text" id="input-author-id" class="studio-input" placeholder="输入自定义角色 ID">
+                <div class="studio-id-presets">
+                  <button type="button" id="btn-id-use-en" class="st-btn st-btn-sm">英文名</button>
+                  <button type="button" id="btn-id-use-handle" class="st-btn st-btn-sm">原版 ID</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <button type="button" id="btn-upload-avatar" class="st-btn st-btn-subtle st-btn-block">自定义头像</button>
+                <input type="file" id="input-custom-avatar-file" accept="image/*" hidden>
+              </div>
+            </div>
+          </details>
+
+          <!-- Section 2: Post Photo -->
+          <details class="studio-card" open>
+            <summary class="studio-card-summary">
+              <span class="studio-card-title">动态图片</span>
+              <svg class="studio-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+
+            <div class="studio-card-body">
+              <button type="button" id="btn-upload-image" class="st-btn st-btn-subtle st-btn-block">上传图片</button>
+              <span class="upload-helper-note">点击或拖拽至左侧画面</span>
+              <input type="file" id="input-post-image-file" accept="image/*" hidden>
+
+              <div class="field-group">
+                <span class="field-label">预设场景</span>
+                <div id="sample-image-strip" class="sample-image-strip"></div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">画面比例</span>
+                <div class="pill-group">
+                  <button type="button" class="pill-btn active" data-aspect="1:1">1:1</button>
+                  <button type="button" class="pill-btn" data-aspect="4:3">4:3</button>
+                  <button type="button" class="pill-btn" data-aspect="3:4">3:4</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label">
+                  <span>构图</span>
+                  <button type="button" id="btn-img-reset" class="st-btn st-btn-sm">重置</button>
+                </div>
+                <div class="slider-stack">
+                  <label class="slider-row">
+                    <span>缩放</span>
+                    <input type="range" id="range-img-zoom" min="1" max="2.5" step="0.02" value="1">
+                    <span id="val-img-zoom" class="slider-val">100%</span>
+                  </label>
+                  <label class="slider-row">
+                    <span>水平</span>
+                    <input type="range" id="range-img-x" min="-50" max="50" step="1" value="0">
+                    <span id="val-img-x" class="slider-val">0%</span>
+                  </label>
+                  <label class="slider-row">
+                    <span>垂直</span>
+                    <input type="range" id="range-img-y" min="-50" max="50" step="1" value="0">
+                    <span id="val-img-y" class="slider-val">0%</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">滤镜</span>
+                <div class="pill-group">
+                  <button type="button" class="pill-btn active" data-filter="none">原图</button>
+                  <button type="button" class="pill-btn" data-filter="warm">暖阳</button>
+                  <button type="button" class="pill-btn" data-filter="sakura">樱粉</button>
+                  <button type="button" class="pill-btn" data-filter="film">胶片</button>
+                  <button type="button" class="pill-btn" data-filter="crisp">通透</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Section 3: Caption & Status -->
+          <details class="studio-card" open>
+            <summary class="studio-card-summary">
+              <span class="studio-card-title">正文与状态</span>
+              <svg class="studio-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+
+            <div class="studio-card-body">
+              <div class="field-group">
+                <label class="field-label" for="input-caption">
+                  <span>动态正文</span>
+                </label>
+                <textarea id="input-caption" class="studio-textarea" rows="4" placeholder="输入正文，支持 #话题 和 @提及"></textarea>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">快捷话题</span>
+                <div id="quick-hashtags" class="chip-wrap"></div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">快捷表情</span>
+                <div id="quick-emojis" class="chip-wrap"></div>
+              </div>
+
+              <div class="meta-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="input-timestamp">发布时间</label>
+                  <input type="text" id="input-timestamp" class="studio-input" placeholder="9小时前">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-likes">点赞数</label>
+                  <input type="number" id="input-likes" class="studio-input" min="0" step="1" value="516">
+                </div>
+              </div>
+
+              <label class="toggle-check" for="check-liked">
+                <span>已点赞</span>
+                <input type="checkbox" id="check-liked">
+              </label>
+            </div>
+          </details>
+
+          <!-- Section 4: Comments & Nested Replies Editor -->
+          <details class="studio-card" open>
+            <summary class="studio-card-summary">
+              <span class="studio-card-title">评论区</span>
+              <svg class="studio-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+
+            <div class="studio-card-body">
+              <div class="studio-comments-actions">
+                <button type="button" id="btn-add-comment" class="st-btn st-btn-sm">+ 角色评论</button>
+                <button type="button" id="btn-add-commander-reply" class="st-btn st-btn-sm">+ 指挥官评论</button>
+              </div>
+              <div id="studio-comments-list"></div>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Visual Q-Chibi + ID Character Picker Modal -->
+    <div id="character-picker-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div class="picker-dialog">
+        <header class="picker-header">
+          <div class="picker-header-left">
+            <h2 id="picker-title">选择角色</h2>
+            <span class="picker-subtitle"></span>
+          </div>
+          <button type="button" id="btn-close-picker" aria-label="关闭人物选择器">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="picker-toolbar">
+          <div class="picker-search-row">
+            <div class="picker-search-box">
+              <svg class="picker-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="search" id="picker-search" placeholder="搜索英文名、中文名或原版 ID" autocomplete="off">
+            </div>
+
+            <div id="picker-id-mode" role="group" aria-label="角色ID显示模式">
+              <button type="button" class="id-mode-btn active" data-id-mode="en">英文名</button>
+              <button type="button" class="id-mode-btn" data-id-mode="handle">原版 ID</button>
+            </div>
+          </div>
+
+          <div id="picker-factions" role="tablist" aria-label="按阵营筛选"></div>
+        </div>
+
+        <div class="picker-body">
+          <div id="picker-grid" role="listbox" aria-label="舰娘Q版大头与ID列表"></div>
+        </div>
+
+        <footer class="picker-footer">
+          <div class="picker-footer-bar">
+            <button type="button" id="btn-picker-custom" class="st-btn st-btn-subtle">+ 自定义角色</button>
+          </div>
+
+          <div id="picker-custom-form" hidden>
+            <label class="custom-avatar-picker" for="picker-custom-avatar-input">
+              <span class="custom-avatar-preview-wrap">
+                <img id="picker-custom-avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23EDF2FA'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23B8C7E0'/%3E%3Cpath d='M14 54c3-10 11-15 18-15s15 5 18 15' fill='%23B8C7E0'/%3E%3C/svg%3E" alt="自定义头像预览">
+              </span>
+              <span class="st-btn st-btn-sm">选择头像</span>
+              <input type="file" id="picker-custom-avatar-input" accept="image/*" hidden>
+            </label>
+
+            <input type="text" id="picker-custom-id-input" placeholder="输入自定义 ID">
+            <button type="button" id="btn-picker-custom-confirm" class="st-btn st-btn-accent">确认添加</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script defer src="js/characters.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/render.js"></script>
+  <script defer src="js/picker.js"></script>
+  <script defer src="js/editor.js"></script>
+  <script defer src="js/export.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
