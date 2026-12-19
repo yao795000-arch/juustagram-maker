@@ -89,7 +89,7 @@
     ctx.save();
     const paragraphs = tokenizeRichText(text);
     const visualLines = [];
-    const boldFont = font.replace(/^\d+/, '700');
+    const boldFont = font.replace(/^\d+/, '600');
 
     paragraphs.forEach((tokens, pIdx) => {
       let currentLine = [];
@@ -213,12 +213,12 @@
     ctx.restore();
   }
 
-  // Official verified double-diamond emblem (❖) in periwinkle blue
-  function drawVerifiedDiamond(ctx, cx, cy, size = 11) {
+  // Official verified double-diamond emblem (❖) in periwinkle blue (open double-diamond matching game UI)
+  function drawVerifiedDiamond(ctx, cx, cy, size = 13) {
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = '#7388D6';
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = '#758BD8';
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
     ctx.moveTo(0, -size);
     ctx.lineTo(size, 0);
@@ -227,8 +227,8 @@
     ctx.closePath();
     ctx.stroke();
 
-    const inner = size * 0.56;
-    ctx.fillStyle = '#7388D6';
+    const inner = size * 0.62;
+    ctx.fillStyle = '#8FA3E4';
     ctx.beginPath();
     ctx.moveTo(0, -inner);
     ctx.lineTo(inner, 0);
@@ -237,15 +237,15 @@
     ctx.closePath();
     ctx.fill();
 
-    // Small check accent inside
+    // Small white check/chevron accent inside
     ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.7;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(-3.2, 0.2);
-    ctx.lineTo(-0.8, 2.7);
-    ctx.lineTo(3.6, -2.4);
+    ctx.moveTo(-3.6, 0.2);
+    ctx.lineTo(-0.8, 3.0);
+    ctx.lineTo(4.0, -2.6);
     ctx.stroke();
     ctx.restore();
   }
@@ -301,17 +301,17 @@
   // Official active camera aperture white square button on cyan rail
   function drawRailApertureButton(ctx, cx, cy) {
     ctx.save();
-    ctx.shadowColor = 'rgba(20, 90, 140, 0.18)';
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(20, 90, 140, 0.20)';
+    ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 3;
-    drawRoundedRect(ctx, cx - 32, cy - 32, 64, 64, 9);
+    drawRoundedRect(ctx, cx - 35, cy - 35, 70, 70, 9);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.translate(cx, cy);
-    const r = 20;
+    const r = 22;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fillStyle = '#4BB4E8';
@@ -319,11 +319,11 @@
 
     // 6 white shutter blade lines radiating from inner hexagon
     ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.4;
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3 - Math.PI / 6;
-      const sx = Math.cos(a) * 6.5;
-      const sy = Math.sin(a) * 6.5;
+      const sx = Math.cos(a) * 7.2;
+      const sy = Math.sin(a) * 7.2;
       const ex = Math.cos(a + 0.58) * (r + 1);
       const ey = Math.sin(a + 0.58) * (r + 1);
       ctx.beginPath();
@@ -333,7 +333,7 @@
     }
 
     ctx.beginPath();
-    ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 6.8, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.restore();
@@ -469,7 +469,7 @@
       const dh = ih * scale;
       ctx.globalAlpha = opacity;
       if ('filter' in ctx) {
-        ctx.filter = 'blur(28px) saturate(1.12) brightness(0.96)';
+        ctx.filter = 'blur(30px) saturate(1.06) brightness(1.06)';
       }
       ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
       ctx.filter = 'none';
@@ -512,69 +512,84 @@
       avatarMap.set(u, loadedAvatars[i] || fallbackAvatarImg);
     });
 
-    // Exact official 16:9 game window logical geometry (expands vertically if many comments)
+    // Pixel-calibrated official Juustagram geometry matching reference (2000x1074 => 1280x688, 1.86:1)
     const scale = 2;
     const totalW = 1280;
-    const railW = 122;
-    const topBarH = 46;
+    const railW = 122; // 9.53%
+    const topBarH = 42; // 6.10%
     const mainW = totalW - railW; // 1158
-    const photoColW = 608;
-    const rightColW = mainW - photoColW; // 550
+    const photoColW = 636; // 49.69% of totalW
+    const rightColW = mainW - photoColW; // 522 (40.78% of totalW)
     const rightColX = railW + photoColW;
 
     const aspect = post.image?.aspect || '1:1';
-    let photoW = 492;
-    let photoH = 492;
+    let photoW = 532; // 41.56% of totalW, 77.3% of 688 height — exact match to reference 830/2000 & 830/1074
+    let photoH = 532;
     if (aspect === '4:5') {
-      photoW = 428;
-      photoH = 535;
+      photoW = 426;
+      photoH = 532;
     } else if (aspect === '4:3') {
-      photoW = 512;
-      photoH = 384;
+      photoW = 532;
+      photoH = 399;
     } else if (aspect === '3:4') {
       photoW = 399;
       photoH = 532;
     }
 
     const scratch = document.createElement('canvas').getContext('2d');
-    const rightPadX = 28;
-    const captionFont = `400 16.5px ${FONT_STACK}`;
-    const captionLineH = 25;
-    const captionLines = layoutRichLines(scratch, post.caption || '', rightColW - rightPadX * 2, captionFont);
+    const rightPadL = 36;
+    const rightPadR = 24;
+    const captionFont = `400 20.5px ${FONT_STACK}`;
+    const captionLineH = 30;
+    const captionLines = layoutRichLines(scratch, post.caption || '', rightColW - rightPadL - rightPadR, captionFont);
 
-    const cardW = rightColW - rightPadX * 2;
-    const commentFont = `400 15px ${FONT_STACK}`;
-    const commentLineH = 22;
-    const replyFont = `400 14.5px ${FONT_STACK}`;
-    const replyLineH = 21;
+    const cardW = rightColW - rightPadL - rightPadR; // 462
+    const cardPadX = 18;
+    const cardPadTop = 17;
+    const cardPadBot = 16;
+    const cAvatarR = 24; // 48px diameter
+    const rAvatarR = 21; // 42px diameter
+    const commentFont = `400 19.5px ${FONT_STACK}`;
+    const commentLineH = 28;
+    const replyFont = `400 19px ${FONT_STACK}`;
+    const replyLineH = 27;
 
     const measuredCards = (post.comments || []).map((c) => {
       const topPrefix = `${c.authorId || 'Shipgirl'}.`;
       const replyTag = c.replyTo ? `回复 @${c.replyTo} ` : '';
-      const topTextMaxW = cardW - 28 - 40 - 12;
+      const topTextMaxW = cardW - cardPadX * 2 - cAvatarR * 2 - 14;
       const topLines = layoutRichLines(scratch, `${replyTag}${c.text || ''}`, topTextMaxW, commentFont, topPrefix);
-      const topBlockH = Math.max(40, topLines.length * commentLineH);
+      const topBlockH = Math.max(cAvatarR * 2, topLines.length * commentLineH);
 
-      const metaH = 28;
+      const metaH = 34;
       const measuredReplies = (c.replies || []).map((r) => {
         const rPrefix = `${r.authorId || 'Shipgirl'}.`;
-        const rTextMaxW = cardW - 28 - 52 - 34 - 10;
+        const rTextMaxW = cardW - cardPadX * 2 - (cAvatarR * 2 + 14) - (rAvatarR * 2 + 12);
         const rLines = layoutRichLines(scratch, r.text || '', rTextMaxW, replyFont, rPrefix);
-        const rBlockH = Math.max(34, rLines.length * replyLineH);
+        const rBlockH = Math.max(rAvatarR * 2, rLines.length * replyLineH);
         return { reply: r, lines: rLines, blockH: rBlockH };
       });
 
-      const repliesTotalH = measuredReplies.reduce((acc, item) => acc + item.blockH + 10, 0);
-      const cardH = 14 + topBlockH + 8 + metaH + (measuredReplies.length ? 8 + repliesTotalH : 2) + 8;
+      const repliesTotalH = measuredReplies.reduce((acc, item) => acc + item.blockH + 16, 0);
+      const cardH =
+        cardPadTop +
+        topBlockH +
+        10 +
+        metaH +
+        (measuredReplies.length ? 12 + repliesTotalH - 6 : 0) +
+        cardPadBot;
       return { comment: c, topLines, topBlockH, measuredReplies, cardH };
     });
 
-    const authorHeaderH = 104;
-    const captionBlockH = 18 + Math.max(1, captionLines.length) * captionLineH + 20;
-    const commentsTotalH = measuredCards.reduce((sum, item) => sum + item.cardH + 12, 0) + 18;
-    const bottomInputH = 56;
+    const authorHeaderH = 138; // 20.1% of 688 — matches reference y=66..282
+    const captionTopGap = 28;
+    const captionBotGap = 24;
+    const captionBlockH = captionTopGap + Math.max(1, captionLines.length) * captionLineH + captionBotGap + 22;
+    const commentsTotalH = measuredCards.reduce((sum, item) => sum + item.cardH + 14, 0) + 12;
+    const bottomInputH = 58; // 8.4% of 688 — matches reference y=986..1074
 
-    const minBodyH = Math.max(674, photoH + 142);
+    const baseBodyH = 646; // 42 + 646 = 688 (exact 1.8605:1 reference aspect)
+    const minBodyH = Math.max(baseBodyH, photoH + 114);
     const rightNeededH = authorHeaderH + captionBlockH + commentsTotalH + bottomInputH;
     const bodyH = Math.max(minBodyH, rightNeededH);
     const totalH = topBarH + bodyH;
@@ -585,199 +600,198 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
 
-    // 1. Center Photo Stage Ambient Blurred Backdrop
+    // 1. Center Photo Stage Ambient Blurred Backdrop (bright, soft pastel blur matching game UI)
     drawBlurredBackdrop(ctx, photoImg, railW, topBarH, photoColW, bodyH, 1);
 
-    // Soft pastel/dark gradient scrim for bottom icons & caption legibility
+    // Soft airy tint + subtle bottom scrim for crisp white icons & metadata
     const scrimGrad = ctx.createLinearGradient(railW, topBarH, railW, totalH);
-    scrimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-    scrimGrad.addColorStop(0.7, 'rgba(30, 26, 38, 0.06)');
-    scrimGrad.addColorStop(1, 'rgba(35, 26, 34, 0.48)');
+    scrimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+    scrimGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.04)');
+    scrimGrad.addColorStop(0.84, 'rgba(42, 32, 44, 0.16)');
+    scrimGrad.addColorStop(1, 'rgba(38, 28, 40, 0.38)');
     ctx.fillStyle = scrimGrad;
     ctx.fillRect(railW, topBarH, photoColW, bodyH);
 
-    // 2. Right Pane Frosted Glass Backdrop (subtle blurred bleed-through + cool white glass)
-    drawBlurredBackdrop(ctx, photoImg, rightColX, topBarH, rightColW, bodyH, 0.35);
-    ctx.fillStyle = 'rgba(235, 240, 246, 0.90)';
+    // 2. Right Pane Frosted Glass Backdrop
+    drawBlurredBackdrop(ctx, photoImg, rightColX, topBarH, rightColW, bodyH, 0.28);
+    ctx.fillStyle = 'rgba(235, 240, 247, 0.90)';
     ctx.fillRect(rightColX, topBarH, rightColW, bodyH);
 
     // 3. Top Translucent Cool-Gray Header Bar
-    ctx.fillStyle = 'rgba(138, 146, 155, 0.94)';
+    ctx.fillStyle = 'rgba(142, 148, 156, 0.92)';
     ctx.fillRect(railW, 0, mainW, topBarH);
 
-    // Left JUUSTAGRAM pill
-    drawRoundedRect(ctx, railW + 16, 11, 154, 24, 3);
-    ctx.fillStyle = '#DDE2E7';
+    // Left JUUSTAGRAM pill (tight authentic uppercase tracking)
+    drawRoundedRect(ctx, railW + 16, 10, 152, 22, 3);
+    ctx.fillStyle = '#DFE4E9';
     ctx.fill();
-    ctx.fillStyle = '#89919B';
-    ctx.font = `600 13.5px ${FONT_STACK}`;
+    ctx.fillStyle = '#8F969F';
+    ctx.font = `600 14px ${FONT_STACK}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    ctx.fillText('J U U S T A G R A M', railW + 16 + 77, 23.5);
+    ctx.fillText('JUUSTAGRAM', railW + 16 + 76, 21.5);
     ctx.textAlign = 'left';
 
     // Far-right ? button
-    drawRoundedRect(ctx, totalW - 42, 9, 28, 28, 3);
+    drawRoundedRect(ctx, totalW - 40, 8, 26, 26, 3);
     ctx.fillStyle = '#E5E9ED';
     ctx.fill();
     ctx.fillStyle = '#8C949E';
-    ctx.font = `700 17px ${FONT_STACK}`;
+    ctx.font = `700 16px ${FONT_STACK}`;
     ctx.textAlign = 'center';
-    ctx.fillText('?', totalW - 28, 23.5);
+    ctx.fillText('?', totalW - 27, 21.5);
     ctx.textAlign = 'left';
 
-    // 4. Center Photo + Bottom White Icons & Meta
+    // 4. Center Photo + Bottom White Icons & Meta (exact reference placement: top +31px, bottom strip 83px)
     const photoX = railW + Math.round((photoColW - photoW) / 2);
-    const photoY = topBarH + Math.max(30, Math.round((bodyH - photoH - 92) / 2));
+    const photoY = topBarH + Math.max(30, Math.round((bodyH - photoH - 83) / 2));
     drawCoverPhoto(ctx, photoImg, photoX, photoY, photoW, photoH, post.image || {});
 
-    // Bottom Action Row (aligned with photo left/right edges)
+    // Bottom Action Row (aligned flush with photo left/right edges)
     const iconsY = photoY + photoH + 14;
-    drawWhiteHeart(ctx, photoX, iconsY, 27, Boolean(post.liked));
-    drawOutlineCommentBubble(ctx, photoX + 42, iconsY, 26, 'rgba(255, 255, 255, 0.94)');
-    drawPaperPlane(ctx, photoX + photoW - 27, iconsY, 26);
+    drawWhiteHeart(ctx, photoX, iconsY, 30, Boolean(post.liked));
+    drawOutlineCommentBubble(ctx, photoX + 46, iconsY, 29, 'rgba(255, 255, 255, 0.95)');
+    drawPaperPlane(ctx, photoX + photoW - 30, iconsY, 29);
 
-    // Likes & Timestamp Row
-    const metaY = iconsY + 42;
+    // Likes & Timestamp Row (large crisp 19.5px text near bottom)
+    const metaY = iconsY + 47;
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-    ctx.shadowBlur = 6;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.30)';
+    ctx.shadowBlur = 5;
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `600 17px ${FONT_STACK}`;
+    ctx.font = `500 19.5px ${FONT_STACK}`;
     ctx.textBaseline = 'middle';
     const likesText = `${Number(post.likes || 0).toLocaleString('en-US')} 次赞`;
     ctx.fillText(likesText, photoX, metaY);
 
     ctx.textAlign = 'right';
-    ctx.font = `500 16px ${FONT_STACK}`;
+    ctx.font = `400 19px ${FONT_STACK}`;
     ctx.fillText(post.timestamp || '', photoX + photoW, metaY);
     ctx.textAlign = 'left';
     ctx.restore();
 
-    // 5. Right Pane: Author Header Card (curved bottom-left edge)
+    // 5. Right Pane: Author Header Card (generous 138px height, curved bottom-left corner)
     ctx.save();
     ctx.shadowColor = 'rgba(26, 40, 62, 0.08)';
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 4;
-    drawCustomRoundedRect(ctx, rightColX, topBarH, rightColW, authorHeaderH, 0, 0, 0, 26);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    drawCustomRoundedRect(ctx, rightColX, topBarH, rightColW, authorHeaderH, 0, 0, 0, 30);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
     ctx.fill();
     ctx.restore();
 
     // Top-right ·FOLLOWING·
     const isFollowing = post.following !== false;
-    ctx.fillStyle = isFollowing ? '#6B82D6' : '#8C96A6';
-    ctx.font = `600 13.5px ${FONT_STACK}`;
+    ctx.fillStyle = isFollowing ? '#6E84D6' : '#8C96A6';
+    ctx.font = `500 15.5px ${FONT_STACK}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillText(isFollowing ? '·FOLLOWING·' : '·FOLLOW·', totalW - 18, topBarH + 14);
+    ctx.fillText(isFollowing ? '·FOLLOWING·' : '·FOLLOW·', totalW - 12, topBarH + 22);
     ctx.textAlign = 'left';
 
-    // Gold-ringed Q-chibi Avatar + • + Bold ID + Verified Diamond
+    // Gold-ringed Q-chibi Avatar (74px diameter) + baseline • + 24.5px Author ID + Verified Diamond
     const authorAvatarImg = avatarMap.get(post.authorAvatar) || fallbackAvatarImg;
-    const avatarCx = rightColX + 68;
-    const avatarCy = topBarH + 56;
-    drawCircularAvatar(ctx, authorAvatarImg, avatarCx, avatarCy, 32, { goldDouble: true });
+    const avatarCx = rightColX + 80;
+    const avatarCy = topBarH + 74;
+    drawCircularAvatar(ctx, authorAvatarImg, avatarCx, avatarCy, 37, { goldDouble: true });
 
-    // Small dark dot •
-    ctx.fillStyle = '#242A33';
+    // Small dark dot • near baseline
+    ctx.fillStyle = '#262B34';
     ctx.beginPath();
-    ctx.arc(avatarCx + 48, avatarCy + 5, 3.2, 0, Math.PI * 2);
+    ctx.arc(avatarCx + 55, avatarCy + 10, 3.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bold Author ID
+    // Medium-weight Author ID (matching reference clean typography)
     const authorName = post.authorId || 'Shipgirl';
-    ctx.fillStyle = '#222831';
-    ctx.font = `700 21px ${FONT_STACK}`;
+    ctx.fillStyle = '#2B3038';
+    ctx.font = `500 24.5px ${FONT_STACK}`;
     ctx.textBaseline = 'middle';
-    const nameX = avatarCx + 60;
-    ctx.fillText(authorName, nameX, avatarCy + 2);
+    const nameX = avatarCx + 68;
+    ctx.fillText(authorName, nameX, avatarCy + 4);
     const nameW = ctx.measureText(authorName).width;
 
     // Double-diamond verified badge
-    drawVerifiedDiamond(ctx, Math.min(totalW - 34, nameX + nameW + 18), avatarCy + 2, 11);
+    drawVerifiedDiamond(ctx, Math.min(totalW - 32, nameX + nameW + 20), avatarCy + 4, 13);
 
     // 6. Caption + Subtle Divider
-    let curY = topBarH + authorHeaderH + 22;
-    curY = drawRichLines(ctx, captionLines, rightColX + rightPadX, curY, captionLineH, captionFont, '#2B3038');
-    curY += 16;
+    let curY = topBarH + authorHeaderH + captionTopGap;
+    curY = drawRichLines(ctx, captionLines, rightColX + rightPadL, curY, captionLineH, captionFont, '#2E333B');
+    curY += captionBotGap;
 
-    ctx.strokeStyle = 'rgba(165, 176, 190, 0.45)';
+    ctx.strokeStyle = 'rgba(170, 182, 198, 0.45)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(rightColX + rightPadX, curY);
-    ctx.lineTo(totalW - rightPadX, curY);
+    ctx.moveTo(rightColX + rightPadL - 6, curY);
+    ctx.lineTo(totalW - rightPadR, curY);
     ctx.stroke();
-    curY += 16;
+    curY += 22;
 
     // 7. Individual White Comment Cards + Nested Replies
     for (const item of measuredCards) {
       const c = item.comment;
-      const cardX = rightColX + rightPadX;
+      const cardX = rightColX + rightPadL;
       const cardY = curY;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(20, 32, 52, 0.07)';
+      ctx.shadowColor = 'rgba(20, 32, 52, 0.06)';
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 2;
       drawRoundedRect(ctx, cardX, cardY, cardW, item.cardH, 3);
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.fill();
       ctx.restore();
 
       const cImg = avatarMap.get(c.avatar) || fallbackAvatarImg;
-      const cAvatarR = 20;
-      const cAvatarCx = cardX + 14 + cAvatarR;
-      const cAvatarCy = cardY + 14 + cAvatarR;
+      const cAvatarCx = cardX + cardPadX + cAvatarR;
+      const cAvatarCy = cardY + cardPadTop + cAvatarR;
       drawCircularAvatar(ctx, cImg, cAvatarCx, cAvatarCy, cAvatarR, {
-        ringColor: '#D8DEE6'
+        ringColor: '#D4DAE3'
       });
 
-      const cTextX = cardX + 14 + cAvatarR * 2 + 12;
-      const cTextY = cardY + 14;
-      drawRichLines(ctx, item.topLines, cTextX, cTextY, commentLineH, commentFont, '#323842');
+      const cTextX = cardX + cardPadX + cAvatarR * 2 + 14;
+      const cTextY = cardY + cardPadTop;
+      drawRichLines(ctx, item.topLines, cTextX, cTextY, commentLineH, commentFont, '#2F343C');
 
       // Sub-meta row: "<time> reply" | "reply" | "💬 N"
-      const rowMetaY = cardY + 14 + item.topBlockH + 14;
-      ctx.fillStyle = '#9BA3AF';
-      ctx.font = `400 12.5px ${FONT_STACK}`;
+      const rowMetaY = cardY + cardPadTop + item.topBlockH + 22;
+      ctx.fillStyle = '#949BA6';
+      ctx.font = `400 16px ${FONT_STACK}`;
       ctx.textBaseline = 'middle';
       ctx.fillText(`${c.time || '1h'} reply`, cTextX, rowMetaY);
-      ctx.fillText('reply', cTextX + 112, rowMetaY);
+      ctx.fillText('reply', cTextX + 132, rowMetaY);
 
       const replyCount = item.measuredReplies.length;
       if (replyCount > 0) {
-        drawOutlineCommentBubble(ctx, cardX + cardW - 44, rowMetaY - 8, 16, '#A3ABB7');
-        ctx.fillStyle = '#9BA3AF';
-        ctx.font = `500 13px ${FONT_STACK}`;
-        ctx.fillText(String(replyCount), cardX + cardW - 23, rowMetaY);
+        drawOutlineCommentBubble(ctx, cardX + cardW - 52, rowMetaY - 9, 19, '#9EA6B2');
+        ctx.fillStyle = '#949BA6';
+        ctx.font = `400 16px ${FONT_STACK}`;
+        ctx.fillText(String(replyCount), cardX + cardW - 28, rowMetaY);
       }
 
       // Nested Replies inside same white card
-      let rY = rowMetaY + 20;
+      let rY = rowMetaY + 26;
       for (const rItem of item.measuredReplies) {
         const r = rItem.reply;
         const rImg = avatarMap.get(r.avatar) || fallbackAvatarImg;
-        const rAvatarR = 17;
-        const rAvatarCx = cTextX + rAvatarR;
+        const rAvatarCx = cTextX + rAvatarR + 6;
         const rAvatarCy = rY + rAvatarR;
         drawCircularAvatar(ctx, rImg, rAvatarCx, rAvatarCy, rAvatarR, {
-          ringColor: '#D8DEE6'
+          ringColor: '#D4DAE3'
         });
 
-        const rTextX = cTextX + rAvatarR * 2 + 10;
-        drawRichLines(ctx, rItem.lines, rTextX, rY + 2, replyLineH, replyFont, '#323842');
-        rY += rItem.blockH + 10;
+        const rTextX = cTextX + 6 + rAvatarR * 2 + 12;
+        drawRichLines(ctx, rItem.lines, rTextX, rY + 2, replyLineH, replyFont, '#2F343C');
+        rY += rItem.blockH + 16;
       }
 
-      curY += item.cardH + 12;
+      curY += item.cardH + 14;
     }
 
     // 8. Bottom Solid White Comment Input Bar
     const inputBarY = totalH - bottomInputH;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(rightColX, inputBarY, rightColW, bottomInputH);
-    ctx.strokeStyle = '#E5EAF0';
+    ctx.strokeStyle = '#E3E8EF';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(rightColX, inputBarY);
@@ -785,22 +799,22 @@
     ctx.stroke();
 
     const qrImg = avatarMap.get(qr.avatar) || fallbackAvatarImg;
-    drawCircularAvatar(ctx, qrImg, rightColX + 36, inputBarY + bottomInputH / 2, 18, { ringColor: '#CBD4E0' });
+    drawCircularAvatar(ctx, qrImg, rightColX + 42, inputBarY + bottomInputH / 2, 22, { ringColor: '#B8C2D0' });
 
-    ctx.fillStyle = '#B5BDC8';
-    ctx.font = `400 15.5px ${FONT_STACK}`;
+    ctx.fillStyle = '#B8BFC9';
+    ctx.font = `400 19.5px ${FONT_STACK}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText('Add a comment...', rightColX + 70, inputBarY + bottomInputH / 2 + 1);
+    ctx.fillText('Add a comment...', rightColX + 82, inputBarY + bottomInputH / 2 + 1);
 
-    drawMoreDotsButton(ctx, totalW - 30, inputBarY + bottomInputH / 2, 17);
+    drawMoreDotsButton(ctx, totalW - 30, inputBarY + bottomInputH / 2, 18);
 
     // 9. Far-Left Cyan-Blue Vertical Rail (drawn last for crisp right shadow)
     ctx.save();
-    ctx.shadowColor = 'rgba(20, 45, 72, 0.22)';
+    ctx.shadowColor = 'rgba(20, 45, 72, 0.20)';
     ctx.shadowBlur = 16;
     ctx.shadowOffsetX = 3;
     const railGrad = ctx.createLinearGradient(0, 0, 0, totalH);
-    railGrad.addColorStop(0, '#6BC5EE');
+    railGrad.addColorStop(0, '#72CBEF');
     railGrad.addColorStop(0.55, '#9BD9F2');
     railGrad.addColorStop(1, '#CBEBF8');
     ctx.fillStyle = railGrad;
@@ -812,24 +826,16 @@
     ctx.fillRect(railW - 1.5, 0, 1.5, totalH);
 
     // Top Rail Brand: Manjuu Icon + JUUS//
-    drawRailManjuuLogo(ctx, 10, 11, 22);
+    drawRailManjuuLogo(ctx, 10, 10, 23);
     ctx.fillStyle = '#1D4770';
-    ctx.font = `italic 900 16.5px ${FONT_STACK}`;
+    ctx.font = `italic 900 17.5px ${FONT_STACK}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText('JUUS//', 38, 22.5);
+    ctx.fillText('JUUS//', 38, 22);
 
-    // Bottom Rail Icons: Feed Speech Bubble + Divider + Active White Aperture Button
+    // Bottom Rail Icons (exact reference spacing: speech bubble higher, bigger white aperture card at bottom, no divider)
     const railCx = railW / 2;
-    drawRailFeedIcon(ctx, railCx, totalH - 160);
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(26, totalH - 122);
-    ctx.lineTo(railW - 26, totalH - 122);
-    ctx.stroke();
-
-    drawRailApertureButton(ctx, railCx, totalH - 64);
+    drawRailFeedIcon(ctx, railCx, totalH - 208);
+    drawRailApertureButton(ctx, railCx, totalH - 72);
 
     // Download PNG
     const safeName = String(post.authorId || 'post')
