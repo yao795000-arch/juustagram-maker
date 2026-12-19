@@ -10,6 +10,7 @@
 
   const ASPECT_MAP = {
     '1:1': { ratio: 1, outW: 1280, outH: 1280, label: '1:1' },
+    '4:5': { ratio: 4 / 5, outW: 1120, outH: 1400, label: '4:5' },
     '4:3': { ratio: 4 / 3, outW: 1440, outH: 1080, label: '4:3' },
     '3:4': { ratio: 3 / 4, outW: 1080, outH: 1440, label: '3:4' }
   };

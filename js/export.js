@@ -518,19 +518,22 @@
     const railW = 122;
     const topBarH = 46;
     const mainW = totalW - railW; // 1158
-    const photoColW = 636;
-    const rightColW = mainW - photoColW; // 522
+    const photoColW = 608;
+    const rightColW = mainW - photoColW; // 550
     const rightColX = railW + photoColW;
 
     const aspect = post.image?.aspect || '1:1';
-    let photoW = 532;
-    let photoH = 532;
-    if (aspect === '4:3') {
-      photoW = 556;
-      photoH = 417;
-    } else if (aspect === '3:4') {
+    let photoW = 492;
+    let photoH = 492;
+    if (aspect === '4:5') {
       photoW = 428;
-      photoH = 570;
+      photoH = 535;
+    } else if (aspect === '4:3') {
+      photoW = 512;
+      photoH = 384;
+    } else if (aspect === '3:4') {
+      photoW = 399;
+      photoH = 532;
     }
 
     const scratch = document.createElement('canvas').getContext('2d');

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JUUSTAGRAM Maker — 碧蓝航线啾啾动态自定义生成器</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='2' y='2' width='40' height='40' rx='10' fill='%2384D0F0'/%3E%3Crect x='8' y='8' width='28' height='28' rx='7' fill='%231B486B'/%3E%3Cpath d='M22 14c-1 0-1.6 1-1.2 2-3.4.5-5.6 3.1-5.6 6.4 0 3.8 3 6.4 6.8 6.4s6.8-2.6 6.8-6.4c0-3.3-2.2-5.9-5.6-6.4.4-1-.2-2-1.2-2z' fill='%23FFFFFF'/%3E%3Ccircle cx='19.5' cy='21.5' r='1.3' fill='%231B486B'/%3E%3Ccircle cx='24.5' cy='21.5' r='1.3' fill='%231B486B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/tokens.css?v=3">
-  <link rel="stylesheet" href="css/juustagram.css?v=3">
-  <link rel="stylesheet" href="css/studio.css?v=3">
+  <link rel="stylesheet" href="css/tokens.css?v=4">
+  <link rel="stylesheet" href="css/juustagram.css?v=4">
+  <link rel="stylesheet" href="css/studio.css?v=4">
 </head>
 <body>
   <div id="juus-app" data-view="ingame">
@@ -328,6 +328,7 @@
                 <span class="field-label">画面比例</span>
                 <div class="pill-group">
                   <button type="button" class="pill-btn active" data-aspect="1:1">1:1</button>
+                  <button type="button" class="pill-btn" data-aspect="4:5">4:5</button>
                   <button type="button" class="pill-btn" data-aspect="4:3">4:3</button>
                   <button type="button" class="pill-btn" data-aspect="3:4">3:4</button>
                 </div>
@@ -515,6 +516,7 @@
         <div class="cropper-toolbar">
           <div class="cropper-aspect-group" role="group" aria-label="裁剪框比例">
             <button type="button" class="cropper-aspect-btn active" data-crop-aspect="1:1">1:1 方形</button>
+            <button type="button" class="cropper-aspect-btn" data-crop-aspect="4:5">4:5 竖图</button>
             <button type="button" class="cropper-aspect-btn" data-crop-aspect="4:3">4:3 横幅</button>
             <button type="button" class="cropper-aspect-btn" data-crop-aspect="3:4">3:4 竖幅</button>
           </div>
@@ -548,13 +550,13 @@
     <div id="toast-container" aria-live="polite"></div>
   </div>
 
-  <script defer src="js/characters.js?v=3"></script>
-  <script defer src="js/state.js?v=3"></script>
-  <script defer src="js/render.js?v=3"></script>
-  <script defer src="js/picker.js?v=3"></script>
-  <script defer src="js/cropper.js?v=3"></script>
-  <script defer src="js/editor.js?v=3"></script>
-  <script defer src="js/export.js?v=3"></script>
-  <script defer src="js/main.js?v=3"></script>
+  <script defer src="js/characters.js?v=4"></script>
+  <script defer src="js/state.js?v=4"></script>
+  <script defer src="js/render.js?v=4"></script>
+  <script defer src="js/picker.js?v=4"></script>
+  <script defer src="js/cropper.js?v=4"></script>
+  <script defer src="js/editor.js?v=4"></script>
+  <script defer src="js/export.js?v=4"></script>
+  <script defer src="js/main.js?v=4"></script>
 </body>
 </html>

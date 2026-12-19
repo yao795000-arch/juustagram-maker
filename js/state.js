@@ -338,7 +338,7 @@
   function sanitizePost(raw, index = 0) {
     const fallbackChar = pickCharacterByIds([], index);
     const img = raw?.image && typeof raw.image === 'object' ? raw.image : {};
-    const allowedAspects = ['1:1', '4:3', '3:4'];
+    const allowedAspects = ['1:1', '4:5', '4:3', '3:4'];
     const allowedFilters = ['none', 'warm', 'sakura', 'film', 'crisp'];
     const comments = Array.isArray(raw?.comments)
       ? raw.comments.map((c, idx) => ({
