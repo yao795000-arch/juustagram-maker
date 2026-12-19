@@ -331,6 +331,7 @@
 
 .pill-btn {
   flex: 1;
+  min-width: 0;
   height: 25px;
   padding: 0 4px;
   border-radius: 3px;
@@ -342,6 +343,8 @@
   text-align: center;
   transition: background var(--ease-fast), color var(--ease-fast);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pill-btn:hover {
@@ -447,7 +450,7 @@
 /* Meta Grid (Timestamp + Likes + Liked Switch) */
 .meta-two-col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -475,7 +478,7 @@
 /* Studio Comments & Nested Replies Editor */
 .studio-comments-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -765,7 +768,9 @@
 .picker-header-left {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
 }
 
 #picker-title {
@@ -1128,13 +1133,120 @@
 }
 
 @media (max-width: 640px) {
+  .studio-scroll {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .studio-card-body {
+    padding: 9px 10px 10px;
+  }
+
+  #character-picker-modal.modal-backdrop {
+    padding: 8px;
+  }
+
+  .picker-dialog {
+    max-height: 92dvh;
+    height: 92dvh;
+    border-radius: var(--radius-md);
+  }
+
+  .picker-header {
+    padding: 10px 12px;
+  }
+
+  #picker-title {
+    font-size: 14px;
+  }
+
+  .picker-subtitle {
+    font-size: 11px;
+  }
+
+  .picker-toolbar {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .picker-search-box {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  #picker-id-mode {
+    width: 100%;
+  }
+
+  .id-mode-btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Single-row horizontal swipeable faction strip on mobile */
+  #picker-factions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  #picker-factions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .faction-pill {
+    flex-shrink: 0;
+  }
+
+  .picker-body {
+    padding: 10px;
+  }
+
   #picker-grid {
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .picker-card {
+    padding: 8px 4px 7px;
   }
 
   .picker-card-avatar-wrap {
-    width: 58px;
-    height: 58px;
+    width: 54px;
+    height: 54px;
+  }
+
+  .picker-card-id {
+    font-size: 11px;
+  }
+
+  .picker-card-cn {
+    font-size: 10px;
+  }
+
+  .picker-footer {
+    padding: 8px 12px;
+  }
+
+  .picker-footer-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #picker-custom-form {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  #picker-custom-id-input {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  #btn-picker-custom-confirm {
+    width: 100%;
   }
 }
