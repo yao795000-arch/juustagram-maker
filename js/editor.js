@@ -25,6 +25,7 @@
   let pickerOpener = null;
   let lastCommentSignature = '';
   let initialized = false;
+  const rawImageSourceByPostId = new Map();
 
   function insertAtCursor(textarea, textToInsert) {
     if (!textarea) return;
@@ -42,6 +43,15 @@
     updateActivePost({ caption: textarea.value }, 'caption-edit');
   }
 
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Failed to read image file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function handlePostImageFile(file) {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -49,13 +59,58 @@
       return;
     }
     try {
-      const dataUrl = await resizeImageFileToDataUrl(file, 1440, 0.9);
-      updateActivePostImage({ src: dataUrl, zoom: 1, offsetX: 0, offsetY: 0 });
-      emitToast('已更新动态图片', 'success');
+      const rawDataUrl = await readFileAsDataUrl(file);
+      const post = getActivePost();
+      const postId = post?.id;
+      const initialAspect = post?.image?.aspect || '1:1';
+
+      if (typeof Juus.cropper?.openImageCropper === 'function') {
+        Juus.cropper.openImageCropper({
+          src: rawDataUrl,
+          initialAspect,
+          allowSkip: true,
+          onConfirm: ({ dataUrl, aspect }) => {
+            if (postId) rawImageSourceByPostId.set(postId, rawDataUrl);
+            updateActivePostImage({ src: dataUrl, aspect, zoom: 1, offsetX: 0, offsetY: 0 });
+            emitToast(`已按 ${aspect} 比例裁剪并更新动态配图`, 'success');
+          },
+          onUseOriginal: async ({ aspect }) => {
+            if (postId) rawImageSourceByPostId.set(postId, rawDataUrl);
+            const resized = await resizeImageFileToDataUrl(file, 1440, 0.9);
+            updateActivePostImage({ src: resized, aspect, zoom: 1, offsetX: 0, offsetY: 0 });
+            emitToast('已使用原图更新动态配图', 'success');
+          }
+        });
+      } else {
+        const dataUrl = await resizeImageFileToDataUrl(file, 1440, 0.9);
+        updateActivePostImage({ src: dataUrl, zoom: 1, offsetX: 0, offsetY: 0 });
+        emitToast('已更新动态图片', 'success');
+      }
     } catch (err) {
       console.error('[Juustagram] Failed to load post image:', err);
       emitToast('读取图片失败，请重试', 'error');
     }
+  }
+
+  function handleRecropCurrentImage() {
+    const post = getActivePost();
+    if (!post) return;
+    const rawSrc = rawImageSourceByPostId.get(post.id) || post.image?.src;
+    if (!rawSrc) {
+      emitToast('请先选择或上传一张图片', 'warning');
+      return;
+    }
+    if (typeof Juus.cropper?.openImageCropper !== 'function') return;
+
+    Juus.cropper.openImageCropper({
+      src: rawSrc,
+      initialAspect: post.image?.aspect || '1:1',
+      allowSkip: false,
+      onConfirm: ({ dataUrl, aspect }) => {
+        updateActivePostImage({ src: dataUrl, aspect, zoom: 1, offsetX: 0, offsetY: 0 });
+        emitToast(`已按 ${aspect} 比例重新裁剪配图`, 'success');
+      }
+    });
   }
 
   async function handleCustomAvatarFile(file) {
@@ -105,6 +160,8 @@
           };
         }
         btn.addEventListener('click', () => {
+          const post = getActivePost();
+          if (post?.id) rawImageSourceByPostId.delete(post.id);
           updateActivePostImage({ src, zoom: 1, offsetX: 0, offsetY: 0 });
         });
         frag.appendChild(btn);
@@ -531,6 +588,7 @@
     document.getElementById('btn-upload-image')?.addEventListener('click', () => {
       postImageInput?.click();
     });
+    document.getElementById('btn-recrop-image')?.addEventListener('click', handleRecropCurrentImage);
     postImageInput?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (file) handlePostImageFile(file);

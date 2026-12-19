@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JUUSTAGRAM Maker — 碧蓝航线啾啾动态自定义生成器</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='2' y='2' width='40' height='40' rx='10' fill='%2384D0F0'/%3E%3Crect x='8' y='8' width='28' height='28' rx='7' fill='%231B486B'/%3E%3Cpath d='M22 14c-1 0-1.6 1-1.2 2-3.4.5-5.6 3.1-5.6 6.4 0 3.8 3 6.4 6.8 6.4s6.8-2.6 6.8-6.4c0-3.3-2.2-5.9-5.6-6.4.4-1-.2-2-1.2-2z' fill='%23FFFFFF'/%3E%3Ccircle cx='19.5' cy='21.5' r='1.3' fill='%231B486B'/%3E%3Ccircle cx='24.5' cy='21.5' r='1.3' fill='%231B486B'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/tokens.css?v=2">
-  <link rel="stylesheet" href="css/juustagram.css?v=2">
-  <link rel="stylesheet" href="css/studio.css?v=2">
+  <link rel="stylesheet" href="css/tokens.css?v=3">
+  <link rel="stylesheet" href="css/juustagram.css?v=3">
+  <link rel="stylesheet" href="css/studio.css?v=3">
 </head>
 <body>
   <div id="juus-app" data-view="ingame">
@@ -312,8 +312,11 @@
             </summary>
 
             <div class="studio-card-body">
-              <button type="button" id="btn-upload-image" class="st-btn st-btn-subtle st-btn-block">上传图片</button>
-              <span class="upload-helper-note">点击或拖拽至左侧画面</span>
+              <div class="upload-action-row">
+                <button type="button" id="btn-upload-image" class="st-btn st-btn-subtle">上传图片</button>
+                <button type="button" id="btn-recrop-image" class="st-btn st-btn-subtle">裁剪当前图</button>
+              </div>
+              <span class="upload-helper-note">上传后可按动态框比例自由拖动缩放裁剪</span>
               <input type="file" id="input-post-image-file" accept="image/*" hidden>
 
               <div class="field-group">
@@ -493,16 +496,65 @@
       </div>
     </div>
 
+    <!-- Interactive Image Cropper Modal (#image-cropper-modal) -->
+    <div id="image-cropper-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cropper-title">
+      <div class="cropper-dialog">
+        <header class="cropper-header">
+          <div class="cropper-header-left">
+            <h2 id="cropper-title">裁剪配图</h2>
+            <span id="cropper-size-hint" class="cropper-subtitle">拖动图片调整构图</span>
+          </div>
+          <button type="button" id="btn-close-cropper" aria-label="关闭裁剪弹窗">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="cropper-toolbar">
+          <div class="cropper-aspect-group" role="group" aria-label="裁剪框比例">
+            <button type="button" class="cropper-aspect-btn active" data-crop-aspect="1:1">1:1 方形</button>
+            <button type="button" class="cropper-aspect-btn" data-crop-aspect="4:3">4:3 横幅</button>
+            <button type="button" class="cropper-aspect-btn" data-crop-aspect="3:4">3:4 竖幅</button>
+          </div>
+          <div class="cropper-tool-btns">
+            <button type="button" id="btn-cropper-rotate" class="st-btn st-btn-sm">旋转 90°</button>
+            <button type="button" id="btn-cropper-reset" class="st-btn st-btn-sm">重置</button>
+          </div>
+        </div>
+
+        <div id="cropper-stage" class="cropper-stage">
+          <canvas id="cropper-canvas" aria-label="图片裁剪预览画布"></canvas>
+        </div>
+
+        <div class="cropper-zoom-bar">
+          <span class="cropper-zoom-label">缩放</span>
+          <input type="range" id="cropper-zoom-range" min="1" max="3.5" step="0.01" value="1">
+          <span id="cropper-zoom-val" class="slider-val">100%</span>
+        </div>
+
+        <footer class="cropper-footer">
+          <button type="button" id="btn-cropper-skip" class="st-btn st-btn-subtle">跳过裁剪（用原图）</button>
+          <div class="cropper-footer-right">
+            <button type="button" id="btn-cropper-cancel" class="st-btn st-btn-subtle">取消</button>
+            <button type="button" id="btn-cropper-confirm" class="st-btn st-btn-accent">应用裁剪</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div id="toast-container" aria-live="polite"></div>
   </div>
 
-  <script defer src="js/characters.js"></script>
-  <script defer src="js/state.js"></script>
-  <script defer src="js/render.js"></script>
-  <script defer src="js/picker.js"></script>
-  <script defer src="js/editor.js"></script>
-  <script defer src="js/export.js"></script>
-  <script defer src="js/main.js"></script>
+  <script defer src="js/characters.js?v=3"></script>
+  <script defer src="js/state.js?v=3"></script>
+  <script defer src="js/render.js?v=3"></script>
+  <script defer src="js/picker.js?v=3"></script>
+  <script defer src="js/cropper.js?v=3"></script>
+  <script defer src="js/editor.js?v=3"></script>
+  <script defer src="js/export.js?v=3"></script>
+  <script defer src="js/main.js?v=3"></script>
 </body>
 </html>
